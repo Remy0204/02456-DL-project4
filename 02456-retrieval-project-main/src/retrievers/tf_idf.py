@@ -22,10 +22,10 @@ class TFIDF(Retriever):
         Remove unwanted charatcters from text and lowercase
         """
         # text = [word.lower() for word in text]
-        text = text.lower().split(' ')
-        text = [word.lower() for word in text]
+        text1 = text.lower().split(' ')
+        
         words = []
-        for word in text:
+        for word in text1:
             cleaned_word = ""
             for char in word:
                 if char not in symbols and char.isalpha():
@@ -52,6 +52,7 @@ class TFIDF(Retriever):
 
         # And we return the sorted vocabulary
         vocabulary = sorted(unique_words)
+        
         return vocabulary
 
     def GetDocumentVocabulary(self, document: Document) -> list[str]:
@@ -61,7 +62,7 @@ class TFIDF(Retriever):
         #raise NotImplementedError()
         # A set is like an unordered Python list that cannot contain duplicates
         unique_words = set(document)
-
+        
         # We make a list out of the set to make it easier to handle
         unique_words = list(unique_words)
 
@@ -145,9 +146,9 @@ class TFIDF(Retriever):
         n_terms = len(self.corpus_vocabulary)
         tfidf_matrix = lil_matrix((n_documents, n_terms), dtype=np.float32)
         
-        #All_terms = list(self.GetCorpusVocabulary())
-        All_docs = list(map(lambda doc: set(self.PreprocessText(doc.GetText())), self.index.GetDocuments()))
-        idf = self.GetInverseDocumentFrequencies()
+        #All_docs = list(map(lambda doc: set(self.PreprocessText(doc.GetText())), self.index.GetDocuments()))
+        All_docs = [self.PreprocessText(doc.GetText()) for doc in self.index.GetDocuments()]
+        idf = self.idf
      
         for i in range(len(All_docs)):
             term_doc_count = self.GetDocumentTermCounts(All_docs[i])
@@ -193,6 +194,7 @@ class TFIDF(Retriever):
         return query_vector.tocsr()
 
     #@time_func
+    
     def CalculateScores(self, queries: list[str]):
         """Calculate scores for a query
         

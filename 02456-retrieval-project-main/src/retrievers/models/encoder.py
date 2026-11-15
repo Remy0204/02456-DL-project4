@@ -16,8 +16,10 @@ class TransformerEncoder(nn.Module):
         """
         Instantiate the model.
         """
-        self.model = None
-        raise NotImplementedError()
+        encoder_layer = nn.TransformerEncoderLayer(d_model = self.emb_dim, nhead = self.n_heads, dim_feedforward = self.feed_forward_dim)
+        self.model = nn.TransformerEncoder(encoder_layer = encoder_layer, num_layers = self.n_layers)
+
+        #raise NotImplementedError()
 
     def pool(self, x):
         """

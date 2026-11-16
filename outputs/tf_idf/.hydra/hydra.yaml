@@ -129,18 +129,18 @@ hydra:
   runtime:
     version: 1.3.8
     version_base: '1.3'
-    cwd: /Users/haseebshafi/Documents/GitHub/02456-DL-project4
+    cwd: C:\Users\hasee\OneDrive\Dokumenter\github\02456-DL-project4
     config_sources:
     - path: hydra.conf
       schema: pkg
       provider: hydra
-    - path: /Users/haseebshafi/Documents/GitHub/02456-DL-project4/02456-retrieval-project-main/config
+    - path: C:\Users\hasee\OneDrive\Dokumenter\github\02456-DL-project4\02456-retrieval-project-main\config
       schema: file
       provider: main
     - path: ''
       schema: structured
       provider: schema
-    output_dir: /Users/haseebshafi/Documents/GitHub/02456-DL-project4/outputs/tf_idf
+    output_dir: C:\Users\hasee\OneDrive\Dokumenter\github\02456-DL-project4\outputs\tf_idf
     choices:
       retriever: tf_idf
       dataset: fiqa

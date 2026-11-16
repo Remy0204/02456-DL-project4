@@ -3,6 +3,11 @@ from src.retrievers.base_retriever import Retriever
 import numpy as np
 from scipy.sparse import lil_matrix
 
+import nltk
+from nltk.stem import WordNetLemmatizer
+nltk.download('wordnet')
+lemmatizer = WordNetLemmatizer()
+
 symbols = ['!', '"', '#', '$', '%', '&', "'", '(', ')', '*', '+', ',', '-', '.', '/', ':', ';', '<', '=', '>', '?', '@', '[', '\\', ']', '^', '_', '`', '{', '|', '}', '~', '']
 
 
@@ -34,7 +39,8 @@ class TFIDF(Retriever):
             if len(final_word) == 0:
                 pass
             else:
-                words.append(final_word)
+                lem_word = lemmatizer.lemmatize(final_word)
+                words.append(lem_word)
                 
         return words
         
@@ -43,15 +49,17 @@ class TFIDF(Retriever):
         Returns all unique words in a query
         """
         #raise NotImplementedError()
+        words = list(set(self.PreprocessText(query)))
         
-        # A set is like an unordered Python list that cannot contain duplicates
-        unique_words = set(query)
-
-        # We make a list out of the set to make it easier to handle
-        unique_words = list(unique_words)
+        # # A set is like an unordered Python list that cannot contain duplicates
+        # unique_words = set(words)
+        # print(unique_words)
+        # # We make a list out of the set to make it easier to handle
+        # unique_words = list(unique_words)
+        # print(unique_words)
 
         # And we return the sorted vocabulary
-        vocabulary = sorted(unique_words)
+        vocabulary = sorted(words)
         
         return vocabulary
 
@@ -61,7 +69,11 @@ class TFIDF(Retriever):
         """
         #raise NotImplementedError()
         # A set is like an unordered Python list that cannot contain duplicates
-        unique_words = set(document)
+        lem_doc = []
+        for i in range(len(document)):
+            lem_word = lemmatizer.lemmatize(document[i])
+            lem_doc.append(lem_word)
+        unique_words = set(lem_doc)
         
         # We make a list out of the set to make it easier to handle
         unique_words = list(unique_words)
@@ -160,7 +172,6 @@ class TFIDF(Retriever):
                 tfidf_matrix[i, self.term_to_index[term]] = tf_idf_score
       
         # TODO: Add tf-idf code
-
         return tfidf_matrix.tocsr()   # Convert to CSR format for efficient row slicing
     
     

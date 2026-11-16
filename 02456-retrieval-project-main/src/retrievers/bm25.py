@@ -2,6 +2,7 @@ from scipy.sparse import lil_matrix
 from src.retrievers.tf_idf import TFIDF
 from src.data_utils.document import Document
 import numpy as np
+
 class BM25(TFIDF):
     def __init__(self, documents: list[dict] = None, index_path: str = None, k1: float = 1.5, b: float = 0.75) -> None:
         super(BM25, self).__init__(documents, index_path)
@@ -60,7 +61,6 @@ class BM25(TFIDF):
             for term, tf_idf_score in term_tf_idf.items():
                 bm25_matrix[i, self.term_to_index[term]] = tf_idf_score
       
-        # TODO: Add tf-idf code
 
         return bm25_matrix.tocsr()   # Convert to CSR format for efficient row slicing
     

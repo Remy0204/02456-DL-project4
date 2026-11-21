@@ -1,11 +1,15 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from transformers import AutoTokenizer
 from math import sqrt
 
 class Tokenizer(nn.Module):
     def __init__(self, vocabulary_corpus):
         super().__init__()
+    tokenizer = transformers.AutoTokenizer.from_pretrained("bert-base-uncased") # tokenizer
+    inputs = tokenizer(vocabulary_corpus, return_tensers="pt")
+    
 
 class TransformerEncoder(nn.Module):
     def __init__(self, n_layers: int, n_heads: int, emb_dim: int, hidden_dim: int, feed_forward_dim: int, vocab_size: int):
@@ -22,20 +26,7 @@ class TransformerEncoder(nn.Module):
         """
         Instantiate the model.
         """
-        # self.d_model = self.hidden_dim
-        # assert self.d_model % self.n_heads == 0
-        # self.d_model = self.d_model
-
-        # ## vocab_size x emb_dim
-        # self.embedding = nn.Embedding(self.emb_dim, self.d_model)
-        # self.q = nn.Linear(self.d_model, self.d_model)
-        # self.v = nn.Linear(self.d_model,self.d_model)
-        # self.k = nn.Linear(self.d_model, self.d_model)
         
-        #raise NotImplementedError()
-    
-    # batch_size x n_seq x emb_dim
-
 
 
     def pool(self, x):

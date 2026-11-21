@@ -3,6 +3,10 @@ import torch.nn as nn
 import torch.nn.functional as F
 from math import sqrt
 
+class Tokenizer(nn.Module):
+    def __init__(self, vocabulary_corpus):
+        super().__init__()
+
 class TransformerEncoder(nn.Module):
     def __init__(self, n_layers: int, n_heads: int, emb_dim: int, hidden_dim: int, feed_forward_dim: int, vocab_size: int):
         super().__init__()
@@ -90,17 +94,15 @@ class MultiHeadAttention(nn.Module):
         assert d_model % head == 0, "d_model is not divisionable with h_hidden"
 
         self.d_k = d_model // head
-        self.w_q = nn.Linear(d_model, d_model)
-        self.w_k = nn.Linear(d_model, d_model)
-        self.w_v = nn.Linear(d_model, d_model)
+        self.w_q = nn.Linear(d_model, d_model) # query projection
+        self.w_k = nn.Linear(d_model, d_model) # key projection
+        self.w_v = nn.Linear(d_model, d_model) # value projection
 
-        self.w_o = nn.Linear(d_model, d_model)
-        self.dropout = nn.Dropout(dropout)
-
-    def attention(query, key, value, mask, dropout):
-        
+        self.w_o = nn.Linear(d_model, d_model) # Output projection
+        self.dropout = nn.Dropout(dropout)        
 
     def forward(self, q, k, v, mask):
+        softmax = nn.Softmax(dim=-1)
         query = self.w_q(q)
         key = self.w_k(k)
         value = self.w_v(v)
@@ -108,4 +110,21 @@ class MultiHeadAttention(nn.Module):
         query = query.view(query.shape[0], query.shape[1], self.head, self.d_k).transpose(1,2)
         key = key.view(key.shape[0], key.shape[1], self.head, self.d_k).transpose(1,2)
         value = value.view(value.shape[0], value.shape[1], self.head, self.d_k).transpose(1,2)
+
+        scores = query @ key.transpose(2,3)
+        scaled_scores = scores / sqrt(self.d_k)
+        weights = softmax(scaled_scores)
+
+        context = weights @ value
+        context = context.transpose(1,2) # Moves the qury dimension before the head dimension
+        context = context.reshape(2,5,self.d_model) # Merging qury and head dimension together
+        return self.w_o(context)
+
+
+
+        
+        
+
+    
+
 

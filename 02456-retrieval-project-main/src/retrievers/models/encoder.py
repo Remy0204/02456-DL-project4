@@ -11,8 +11,6 @@ class Tokenizer(nn.Module):
         self.inputs = self.tokenizer(vocabulary_corpus, return_tensors="pt")
         self.vocab_size = len(self.tokenizer)
 
-       
-    
 
 class TransformerEncoder(nn.Module):
     def __init__(self, n_layers: int, n_heads: int, emb_dim: int, hidden_dim: int, feed_forward_dim: int, vocab_size: int):
@@ -31,12 +29,10 @@ class TransformerEncoder(nn.Module):
         Instantiate the model.
         """
         self.embedding = nn.Embedding(self.vocab_size, self.emb_dim)
-        self.attention_æayers = nn.ModuleList([MultiHeadAttention(self.d_model, self.n_heads, dropout=0.1) for _ in range(self.n_layers)])
+        self.attention_layers = nn.ModuleList([MultiHeadAttention(self.d_model, self.n_heads, dropout=0.1) for _ in range(self.n_layers)])
         self.ffn_layers = nn.ModuleList([FeedForwardNetwork(self.d_model, self.feed_forward_dim) for _ in range(self.n_layers)])
         self.norm1_layers = nn.ModuleList([LayerNorm() for _ in range(self.n_layers)])
         self.norm2_layers = nn.ModuleList([LayerNorm() for _ in range(self.n_layers)])
-
-        
 
 
     def pool(self, x):
@@ -49,11 +45,11 @@ class TransformerEncoder(nn.Module):
             # raise NotImplementedError()
         
         elif self.cfg.model.pooling_type == 'max':
-            return torch.max(x, dim = 1)
+            return torch.max(x, dim=1)
             #raise NotImplementedError()
         
         elif self.cfg.model.pooling_type == 'mean':
-            return torch.mean(x, dim = 1)
+            return torch.mean(x, dim=1)
             #raise NotImplementedError()
 
     def forward(self, x: torch.tensor) -> torch.tensor:
@@ -64,9 +60,19 @@ class TransformerEncoder(nn.Module):
         pos_matrix = torch.zeros(x.shape[1], self.d_model)
         pos = torch.arange(x.shape[1], device=x.device).unsqueeze(1)
         div_term = torch.arange(0, self.d_model, 2, device=x.device) * (torch.log(torch.tensor(10000.0, device=x.device)) / self.d_model) # 10000 comes from the hyperparameter that Attention Is All You Need 
+        div_term = torch.exp(-div_term)
         pos_matrix[:, 0::2] = torch.sin(pos * div_term)
         pos_matrix[:, 1::2] = torch.cos(pos * div_term)
         x = self.embedding(x) * sqrt(self.d_model) + pos_matrix
+    
+        for i in range(self.n_layers):
+            attention_output = self.attention_layers[i](q=x,k=x,v=x, mask=None)
+            residual_connection = x + attention_output
+            x = self.norm1_layers[i](residual_connection)
+            x = self.ffn_layers[i](x)
+            x = self.norm2_layers[i](x)
+        x = self.pool(x)
+        return x
 
 
 class FeedForwardNetwork(nn.Module):
@@ -89,6 +95,7 @@ class LayerNorm(nn.Module):
         mean = x.mean(dim = -1, keepdim = True)
         std = x.std(dim = -1, keepdim = True)
         self.norm = (x - mean)/std
+        return self.norm
 
     
 class MultiHeadAttention(nn.Module):

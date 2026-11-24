@@ -26,11 +26,11 @@ class DPR:
             document_encoder.load_state_dict(document_weights_path)
 
     def encode_batch(self, query_texts, documents_texts):
-        query_ids = self.tokenizer.encode(query_texts)
-        document_ids = self.tokenizer.encode(documents_texts)
+        query_ids, query_mask = self.tokenizer.encode(query_texts)
+        document_ids, document_mask = self.tokenizer.encode(documents_texts)
 
-        query_embedding = self.query_encoder(query_ids)
-        document_embedding = self.document_encoder(document_ids)
+        query_embedding = self.query_encoder(query_ids, query_mask)
+        document_embedding = self.document_encoder(document_ids, document_mask)
 
         return query_embedding, document_embedding
 

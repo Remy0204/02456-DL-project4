@@ -29,12 +29,19 @@ class Trainer:
 
         return loss.item()
 
-def batch(rows, tokenizer, batch_size):
-    buckets = {}
+def batch(rows, tokenizer, batch_ix ,batch_size):
+    query_texts = []
+    document_texts = []
 
-    for row in rows:
-        query_texts = row[row]
-        document_texts = row[row]
+    start = batch_ix * batch_size
+    end = start + batch_size
+
+    for i in range(start, min(end, len(rows))):
+        query_texts = rows[i]["question"]
+        document_texts = rows[i]["text"]
+
+        query_texts.append(query_texts)
+        document_texts.append(document_texts)
 
 
 

@@ -11,8 +11,9 @@ class Tokenizer(nn.Module):
         self.vocab_size = len(self.tokenizer)
 
     def encode(self, texts):
-        inputs = self.tokenizer(texts, return_tensors = "pt")
-        return inputs["input_ids"]
+        inputs = self.tokenizer(texts, return_tensors = "pt", padding = True)
+        mask = inputs["attention_mask"]
+        return inputs["input_ids"], mask
 
 class TransformerEncoder(nn.Module):
     def __init__(self, n_layers: int, n_heads: int, emb_dim: int, hidden_dim: int, feed_forward_dim: int, vocab_size: int):
@@ -55,7 +56,7 @@ class TransformerEncoder(nn.Module):
             return torch.mean(x, dim=1)
             #raise NotImplementedError()
 
-    def forward(self, x: torch.tensor) -> torch.tensor:
+    def forward(self, x: torch.tensor, mask: torch.tensor) -> torch.tensor:
         """
         Run a forward pass on the model
         """
@@ -70,7 +71,7 @@ class TransformerEncoder(nn.Module):
         x = self.embedding(x) * sqrt(self.d_model) + pos_matrix
     
         for i in range(self.n_layers):
-            attention_output = self.attention_layers[i](q=x,k=x,v=x, mask=None)
+            attention_output = self.attention_layers[i](q=x,k=x,v=x, mask=mask)
             residual_connection = x + attention_output
             x = self.norm1_layers[i](residual_connection)
             x = self.ffn_layers[i](x)
@@ -130,6 +131,9 @@ class MultiHeadAttention(nn.Module):
 
         scores = query @ key.transpose(2,3)
         scaled_scores = scores / sqrt(self.d_k)
+        if mask is not None:
+            mask = mask.unsquezze(1).unsqueeze(2)
+            scaled_scores = scaled_scores.masked_fill(mask == 0, float("-inf"))
         weights = softmax(scaled_scores)
 
         context = weights @ value

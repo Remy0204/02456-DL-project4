@@ -5,12 +5,14 @@ from transformers import AutoTokenizer
 from math import sqrt
 
 class Tokenizer(nn.Module):
-    def __init__(self, vocabulary_corpus):
+    def __init__(self):
         super().__init__()
         self.tokenizer = AutoTokenizer.from_pretrained("bert-base-uncased") # tokenizer
-        self.inputs = self.tokenizer(vocabulary_corpus, return_tensors="pt")
         self.vocab_size = len(self.tokenizer)
 
+    def encode(self, texts):
+        inputs = self.tokenizer(texts, return_tensors = "pt")
+        return inputs["input_ids"]
 
 class TransformerEncoder(nn.Module):
     def __init__(self, n_layers: int, n_heads: int, emb_dim: int, hidden_dim: int, feed_forward_dim: int, vocab_size: int):
@@ -33,6 +35,7 @@ class TransformerEncoder(nn.Module):
         self.ffn_layers = nn.ModuleList([FeedForwardNetwork(self.d_model, self.feed_forward_dim) for _ in range(self.n_layers)])
         self.norm1_layers = nn.ModuleList([LayerNorm() for _ in range(self.n_layers)])
         self.norm2_layers = nn.ModuleList([LayerNorm() for _ in range(self.n_layers)])
+        
 
 
     def pool(self, x):
@@ -57,6 +60,7 @@ class TransformerEncoder(nn.Module):
         Run a forward pass on the model
         """
         #raise NotImplementedError()
+
         pos_matrix = torch.zeros(x.shape[1], self.d_model)
         pos = torch.arange(x.shape[1], device=x.device).unsqueeze(1)
         div_term = torch.arange(0, self.d_model, 2, device=x.device) * (torch.log(torch.tensor(10000.0, device=x.device)) / self.d_model) # 10000 comes from the hyperparameter that Attention Is All You Need 

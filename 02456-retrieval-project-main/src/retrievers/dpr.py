@@ -46,7 +46,7 @@ class DPR(Retriever):
 
         with torch.no_grad():
             documents = self.index.GetDocuments()
-            batch_size = 8
+            batch_size = 60
             document_texts = [doc.GetText() for doc in documents]
             all_document_embeddings = []
             all_quries_embeddings = []

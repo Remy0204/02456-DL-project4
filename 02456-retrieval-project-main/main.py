@@ -5,6 +5,8 @@ from src.retrievers.bm25 import BM25
 from src.data_utils.query import Query
 from src.retrievers.utils import retrieveQueryAndGetRelevancies
 from src.evaluation.metrics import Evaluate
+from src.retrievers.dpr import DPR
+from src.training.trainer import Trainer
 
 @hydra.main(config_path='config', config_name='fiqa_experiment.yaml', version_base=None)
 def main(cfg):
@@ -31,7 +33,10 @@ def main(cfg):
                            ) 
                         for idx in range(corpus.test.num_rows)
                     ]
-    
+    dpr = DPR(cfg)
+    trainer = Trainer(dpr, learning_rate=0.0001)
+    trainer.train(rows = corpus.train, n_epochs= 500, batch_size= 60, checkpoint_path="dpr_checkpoint.pt")
+
     ### Initialize TF-IDF class
     tf_idf = TFIDF(documents=corpus.all_documents)
 

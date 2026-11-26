@@ -1,7 +1,11 @@
 from src.retrievers.models.encoder import TransformerEncoder, Tokenizer
+from src.retrievers.base_retriever import Retriever
+import torch
 
-class DPR:
-    def __init__(self, cfg):
+class DPR(Retriever):
+    def __init__(self, cfg, corpus_all_documents):
+        super().__init__(documents=corpus_all_documents)
+
         self.cfg = cfg
         self.tokenizer = Tokenizer()
         self.__load_models()
@@ -33,6 +37,41 @@ class DPR:
         document_embedding = self.document_encoder(document_ids, document_mask)
 
         return query_embedding, document_embedding
+
+    def CalculateScores(self, queries):
+        self.query_encoder.eval()
+        self.document_encoder.eval()
+        
+            
+
+        with torch.no_grad():
+            documents = self.index.GetDocuments()
+            batch_size = 8
+            document_texts = [doc.GetText() for doc in documents]
+            all_document_embeddings = []
+            all_quries_embeddings = []
+
+            for i in range(0, len(document_texts), batch_size):
+                batch_documents = document_texts[i:i+batch_size]
+                document_ids, document_mask = self.tokenizer.encode(batch_documents)
+                document_embedding= self.document_encoder(document_ids, document_mask)
+
+                all_document_embeddings.append(document_embedding)
+
+            document_embedding = torch.cat( all_document_embeddings, dim=0)
+
+            for i in range(0, len(queries), batch_size):
+                batch_quries = queries[i:i+batch_size]
+                queries_ids, queries_mask = self.tokenizer.encode(batch_quries)
+                queries_embedding = self.query_encoder(queries_ids, queries_mask)
+
+                all_quries_embeddings.append(queries_embedding)
+
+            queries_embedding = torch.cat( all_quries_embeddings, dim = 0)
+            
+            scores = queries_embedding @ document_embedding.transpose(0,1)
+        return scores
+
 
 
     

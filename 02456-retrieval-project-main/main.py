@@ -33,9 +33,23 @@ def main(cfg):
                            ) 
                         for idx in range(corpus.test.num_rows)
                     ]
-    dpr = DPR(cfg)
+    dpr = DPR(cfg, corpus_all_documents=corpus.all_documents)
     trainer = Trainer(dpr, learning_rate=0.0001)
-    trainer.train(rows = corpus.train, n_epochs= 500, batch_size= 60, checkpoint_path="dpr_checkpoint.pt")
+    trainer.train(rows = corpus.train, n_epochs= 1, batch_size= 60, checkpoint_path="dpr_checkpoint.pt")
+
+    ### Retrieve top-k relevant queries
+    dpr_train_relevancies = retrieveQueryAndGetRelevancies(dpr, train_queries, k=cfg.top_k)
+    dpr_val_relevancies = retrieveQueryAndGetRelevancies(dpr, val_queries, k=cfg.top_k)
+    dpr_test_relevancies = retrieveQueryAndGetRelevancies(dpr, test_queries, k=cfg.top_k)
+
+    ### Evaluate
+    train_scores = Evaluate(dpr_train_relevancies, train_queries)
+    val_scores = Evaluate(dpr_val_relevancies, val_queries)
+    test_scores = Evaluate(dpr_test_relevancies, test_queries)
+
+    print(f'dpr Train results: {train_scores}')
+    print(f'dpr Val results: {val_scores}')
+    print(f'dpr Test results: {test_scores}')
 
     ### Initialize TF-IDF class
     tf_idf = TFIDF(documents=corpus.all_documents)

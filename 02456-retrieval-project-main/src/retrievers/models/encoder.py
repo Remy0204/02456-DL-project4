@@ -11,7 +11,7 @@ class Tokenizer(nn.Module):
         self.vocab_size = len(self.tokenizer)
 
     def encode(self, texts):
-        inputs = self.tokenizer(texts, return_tensors = "pt", padding = True)
+        inputs = self.tokenizer(texts, return_tensors = "pt", padding = True, truncation = True, max_length = 128)
         mask = inputs["attention_mask"]
         return inputs["input_ids"], mask
 
@@ -132,7 +132,7 @@ class MultiHeadAttention(nn.Module):
         scores = query @ key.transpose(2,3)
         scaled_scores = scores / sqrt(self.d_k)
         if mask is not None:
-            mask = mask.unsquezze(1).unsqueeze(2)
+            mask = mask.unsqueeze(1).unsqueeze(2)
             scaled_scores = scaled_scores.masked_fill(mask == 0, float("-inf"))
         weights = softmax(scaled_scores)
 

@@ -14,9 +14,13 @@ class DPR(Retriever):
         # n_heads, n_layers, emb_in, hidden_dim, feed_forward_dim
         query_encoder = TransformerEncoder(n_heads= self.cfg.model.n_heads, n_layers = self.cfg.model.n_layers, emb_dim= self.cfg.model.emb_dim, hidden_dim = self.cfg.model.hidden_dim, feed_forward_dim = self.cfg.model.feed_forward_dim, vocab_size=self.tokenizer.vocab_size)
         document_encoder = TransformerEncoder(n_heads= self.cfg.model.n_heads, n_layers = self.cfg.model.n_layers, emb_dim= self.cfg.model.emb_dim, hidden_dim=self.cfg.model.hidden_dim ,feed_forward_dim = self.cfg.model.feed_forward_dim, vocab_size=self.tokenizer.vocab_size)
-
+        
         self.query_encoder = query_encoder
         self.document_encoder = document_encoder
+
+        self.device = torch.device(self.cfg.device if torch.cuda.is_available() else "cpu")
+        self.query_encoder.to(self.device)
+        self.document_encoder.to(self.device)
 
         self.query_encoder.cfg = self.cfg
         self.document_encoder.cfg = self.cfg
@@ -70,7 +74,7 @@ class DPR(Retriever):
             queries_embedding = torch.cat( all_quries_embeddings, dim = 0)
             
             scores = queries_embedding @ document_embedding.transpose(0,1)
-        return scores
+        return scores.cpu().numpy()
 
 
 

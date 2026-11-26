@@ -41,11 +41,14 @@ class Trainer:
 
         for epoch in range(start_epoch, n_epochs):
 
+            order = list(range(len(rows)))
+            random.shuffle(order)
+
             total_loss = 0.0
             processed_btach = 0
     
             for batch_idx in range(iterration):
-                query_texts, document_texts = batch(rows, batch_idx, batch_size)
+                query_texts, document_texts = batch(rows, order, batch_idx, batch_size)
                 if not query_texts:
                     continue
 
@@ -77,14 +80,14 @@ class Trainer:
 
         return epoch_losses
 
-def batch(rows, batch_ix ,batch_size):
+def batch(rows, order, batch_ix ,batch_size):
     query_texts = []
     document_texts = []
 
     start = batch_ix * batch_size
     end = start + batch_size
 
-    for i in range(start, min(end, len(rows))):
+    for i in order[start:end]:
         query = rows[i]["question"]
         document = rows[i]["text"]
 

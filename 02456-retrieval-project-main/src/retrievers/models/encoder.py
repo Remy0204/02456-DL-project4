@@ -62,7 +62,11 @@ class TransformerEncoder(nn.Module):
         """
         #raise NotImplementedError()
 
-        pos_matrix = torch.zeros(x.shape[1], self.d_model)
+        device = self.embedding.weight.device
+        x = x.to(device)
+        mask = mask.to(device)
+        pos_matrix = torch.zeros(x.shape[1], self.d_model, device=device)
+        
         pos = torch.arange(x.shape[1], device=x.device).unsqueeze(1)
         div_term = torch.arange(0, self.d_model, 2, device=x.device) * (torch.log(torch.tensor(10000.0, device=x.device)) / self.d_model) # 10000 comes from the hyperparameter that Attention Is All You Need 
         div_term = torch.exp(-div_term)
@@ -87,10 +91,11 @@ class FeedForwardNetwork(nn.Module):
         self.layer1 = nn.Linear(emb_dim, feed_forward_dim)
         self.gelu = nn.GELU()
         self.layer2 = nn.Linear(feed_forward_dim, emb_dim)
+        self.dropout = nn.Dropout(0.1)
 
     def forward(self, x):
         z = self.gelu(self.layer1(x))
-        return self.layer2(z) + x
+        return self.dropout(self.layer2(z)) + x
 
 class LayerNorm(nn.Module):
     def __init__(self):
@@ -135,6 +140,7 @@ class MultiHeadAttention(nn.Module):
             mask = mask.unsqueeze(1).unsqueeze(2)
             scaled_scores = scaled_scores.masked_fill(mask == 0, float("-inf"))
         weights = softmax(scaled_scores)
+        weights = self.dropout(weights)
 
         context = weights @ value
         context = context.transpose(1,2) # Moves the qury dimension before the head dimension

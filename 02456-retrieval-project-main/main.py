@@ -4,7 +4,7 @@ from src.retrievers.tf_idf import TFIDF
 from src.retrievers.bm25 import BM25
 from src.data_utils.query import Query
 from src.retrievers.utils import retrieveQueryAndGetRelevancies
-from src.evaluation.metrics import Evaluate
+from src.evaluation.metrics import Evaluate, plotLoss, plotAttention
 from src.retrievers.dpr import DPR
 from src.training.trainer import Trainer
 
@@ -35,7 +35,12 @@ def main(cfg):
                     ]
     dpr = DPR(cfg, corpus_all_documents=corpus.all_documents)
     trainer = Trainer(dpr, learning_rate=0.0001)
-    trainer.train(rows = corpus.train, n_epochs= 100, batch_size= 256, checkpoint_path="dpr_checkpoint.pt")
+    #old        #trainer.train(rows = corpus.train, n_epochs= 100, batch_size= 256, checkpoint_path="dpr_checkpoint.pt")
+    losses = trainer.train(rows = corpus.train, n_epochs= 100, batch_size= 256, checkpoint_path="dpr_checkpoint.pt")
+    plotLoss(losses, "dpr_loss")
+
+    plotAttention(dpr.query_encoder, dpr.tokenizer, train_queries[0].getQuery(), "attention_train.png")
+    plotAttention(dpr.query_encoder, dpr.tokenizer, val_queries[0].getQuery(), "attention_val.png")
 
     ### Retrieve top-k relevant queries
     dpr_train_relevancies = retrieveQueryAndGetRelevancies(dpr, train_queries, k=cfg.top_k)
@@ -51,42 +56,42 @@ def main(cfg):
     print(f'dpr Val results: {val_scores}')
     print(f'dpr Test results: {test_scores}')
 
-    # ### Initialize TF-IDF class
-    # tf_idf = TFIDF(documents=corpus.all_documents)
+    ### Initialize TF-IDF class
+    tf_idf = TFIDF(documents=corpus.all_documents)
 
     
-    # ### Retrieve top-k relevant queries
-    # tfidf_train_relevancies = retrieveQueryAndGetRelevancies(tf_idf, train_queries, k=cfg.top_k)
-    # tfidf_val_relevancies = retrieveQueryAndGetRelevancies(tf_idf, val_queries, k=cfg.top_k)
-    # tfidf_test_relevancies = retrieveQueryAndGetRelevancies(tf_idf, test_queries, k=cfg.top_k)
+    ### Retrieve top-k relevant queries
+    tfidf_train_relevancies = retrieveQueryAndGetRelevancies(tf_idf, train_queries, k=cfg.top_k)
+    tfidf_val_relevancies = retrieveQueryAndGetRelevancies(tf_idf, val_queries, k=cfg.top_k)
+    tfidf_test_relevancies = retrieveQueryAndGetRelevancies(tf_idf, test_queries, k=cfg.top_k)
 
-    # ### Evaluate
-    # train_scores = Evaluate(tfidf_train_relevancies, train_queries)
-    # val_scores = Evaluate(tfidf_val_relevancies, val_queries)
-    # test_scores = Evaluate(tfidf_test_relevancies, test_queries)
+    ### Evaluate
+    train_scores = Evaluate(tfidf_train_relevancies, train_queries)
+    val_scores = Evaluate(tfidf_val_relevancies, val_queries)
+    test_scores = Evaluate(tfidf_test_relevancies, test_queries)
 
-    # print(f'tf_idf Train results: {train_scores}')
-    # print(f'tf_idf Val results: {val_scores}')
-    # print(f'tf_idf Test results: {test_scores}')
+    print(f'tf_idf Train results: {train_scores}')
+    print(f'tf_idf Val results: {val_scores}')
+    print(f'tf_idf Test results: {test_scores}')
     
     
-    #     ### Initialize TF-IDF class
-    # bm25 = BM25(documents=corpus.all_documents)
+        ### Initialize TF-IDF class
+    bm25 = BM25(documents=corpus.all_documents)
 
     
-    # ### Retrieve top-k relevant queries
-    # bm25_train_relevancies = retrieveQueryAndGetRelevancies(bm25, train_queries, k=cfg.top_k)
-    # bm25_val_relevancies = retrieveQueryAndGetRelevancies(bm25, val_queries, k=cfg.top_k)
-    # bm25_test_relevancies = retrieveQueryAndGetRelevancies(bm25, test_queries, k=cfg.top_k)
+    ### Retrieve top-k relevant queries
+    bm25_train_relevancies = retrieveQueryAndGetRelevancies(bm25, train_queries, k=cfg.top_k)
+    bm25_val_relevancies = retrieveQueryAndGetRelevancies(bm25, val_queries, k=cfg.top_k)
+    bm25_test_relevancies = retrieveQueryAndGetRelevancies(bm25, test_queries, k=cfg.top_k)
 
-    # ### Evaluate
-    # train_scores = Evaluate(bm25_train_relevancies, train_queries)
-    # val_scores = Evaluate(bm25_val_relevancies, val_queries)
-    # test_scores = Evaluate(bm25_test_relevancies, test_queries)
+    ### Evaluate
+    train_scores = Evaluate(bm25_train_relevancies, train_queries)
+    val_scores = Evaluate(bm25_val_relevancies, val_queries)
+    test_scores = Evaluate(bm25_test_relevancies, test_queries)
 
-    # print(f'bm25 Train results: {train_scores}')
-    # print(f'bm25 Val results: {val_scores}')
-    # print(f'bm25 Test results: {test_scores}')
+    print(f'bm25 Train results: {train_scores}')
+    print(f'bm25 Val results: {val_scores}')
+    print(f'bm25 Test results: {test_scores}')
 
 if __name__ == '__main__':
     main()

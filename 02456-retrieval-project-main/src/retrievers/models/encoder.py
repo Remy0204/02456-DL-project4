@@ -139,14 +139,16 @@ class MultiHeadAttention(nn.Module):
         if mask is not None:
             mask = mask.unsqueeze(1).unsqueeze(2)
             scaled_scores = scaled_scores.masked_fill(mask == 0, float("-inf"))
+
         weights = softmax(scaled_scores)
+        if not self.training:
+            self.last_attention = weights.detach()
         weights = self.dropout(weights)
 
         context = weights @ value
         context = context.transpose(1,2) # Moves the qury dimension before the head dimension
         context = context.reshape(query.shape[0],query.shape[2],self.d_model) # Merging qury and head dimension together
         return self.w_o(context)
-
 
 
         
